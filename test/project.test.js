@@ -121,10 +121,13 @@ test("binary or invalid UTF-8 inputs are excluded from the textual project index
   const { project, uri } = await fixture(t, {
     "binary.dat": Buffer.from([0, 1, 2]),
     "invalid.dat": Buffer.from([0xff, 0xfe, 0x23]),
+    "unquoted.dat": "SPTP TYPE '\0' \0\n",
+    "unclosed.dat": "SPTP TYPE '\0\n",
+    "comment.dat": "SPTP TYPE 'TYPE' ! '\0'\n",
     "main.dat": "+PROG ASE\nEND\n",
   });
-  assert.equal(project.documents.has(uri("binary.dat")), false);
-  assert.equal(project.documents.has(uri("invalid.dat")), false);
+  for (const name of ["binary.dat", "invalid.dat", "unquoted.dat", "unclosed.dat", "comment.dat"])
+    assert.equal(project.documents.has(uri(name)), false, name);
   assert.equal(project.documents.has(uri("main.dat")), true);
 });
 
