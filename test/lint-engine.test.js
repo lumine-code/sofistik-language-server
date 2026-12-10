@@ -334,7 +334,7 @@ test("ordinary local edits reparse one module and rebase unchanged following rec
   engine.analyze({ uri, text });
   const changed = text.replace("LET#a 1", "LET#a #missing\nLET#b 1");
   const result = engine.analyze({ uri, text: changed });
-  assert.equal(result.metrics.scannedLines, 4);
+  assert.equal(result.metrics.scannedLines, 5);
   assert.equal(result.metrics.reusedLexicalModules, 2);
   assert.equal(result.metrics.analyzedModules, 1);
   assert.equal(result.diagnostics[1].range.start.line, 8);
@@ -370,6 +370,24 @@ test("END edits preserve explicit PROG boundaries and conservative local scope",
   assert.equal(result.metrics.reusedLexicalModules, 1);
   assert.equal(result.diagnostics.length, 1);
   assert.equal(result.diagnostics[0].range.start.line, 5);
+});
+
+test("reuse verifies the next PROG boundary after continuation and comment edits", () => {
+  for (const [boundary, changedBoundary] of [
+    ["END\n+PROG ASE", "END $$\n+PROG ASE"],
+    ["END; +PROG ASE", "END !; +PROG ASE"],
+  ]) {
+    const text = `+PROG ASE\nLET#x 1\n${boundary}\nLET#y #x\nEND\n`;
+    const changed = text.replace(boundary, () => changedBoundary);
+    const engine = new LintEngine();
+    assert.deepEqual(codes(engine.analyze({ uri, text })), ["variable-before-declaration"]);
+
+    const incremental = engine.analyze({ uri, text: changed });
+    const fresh = analyze(changed);
+    assert.equal(fresh.metrics.modules, 1);
+    assert.equal(incremental.metrics.modules, fresh.metrics.modules);
+    assert.deepEqual(incremental.diagnostics, fresh.diagnostics);
+  }
 });
 
 test("cancellation returns no partially accumulated diagnostics", () => {

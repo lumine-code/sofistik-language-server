@@ -48,6 +48,51 @@ test("navigation and expansion resolve one source-relative include and share the
   assert.ok(!result.dependencies.includes(uri("part.dat")));
 });
 
+test("include navigation and analysis keep the open buffer under the client's URI", async (t) => {
+  const { project, analysis, uri } = await fixture(t, {
+    "main.dat": "+PROG ASE\n#include 'part.inc'\nEND\n",
+    "part.inc": "LET#disk 1\n",
+  });
+  const mainUri = uri("main.dat");
+  const main = project.open({
+    ...project.documents.get(mainUri),
+    uri: mainUri.replace(/main\.dat$/, "%6Dain.dat"),
+    version: 1,
+  });
+  const resolved = uri("part.inc");
+  const clientUri =
+    process.platform === "win32" ? uri("PART.inc") : resolved.replace("part.inc", "%70art.inc");
+  const part = project.open({ uri: clientUri, version: 1, text: "LET#buffer #missing\n" });
+
+  const definitions = await project.definitions(mainUri, { line: 1, character: 12 });
+  assert.deepEqual(
+    definitions.map((target) => target.uri),
+    [clientUri],
+  );
+  assert.equal(project.documents.get(resolved), part);
+  assert.equal(project.documents.size, 2);
+
+  const result = await analysis.wait(mainUri);
+  assert.equal(result.uri, main.uri);
+  assert.match(result.expansion.text, /LET#buffer #missing/);
+  assert.ok(result.diagnostics.some((item) => item.uri === clientUri && item.code === "G101"));
+
+  await project.watched([{ uri: resolved, type: 2 }]);
+  assert.equal(project.documents.get(resolved), part);
+  project.change(resolved, [{ text: "LET#edited 2\n" }], 2);
+  analysis.changed(resolved, { immediate: true });
+  assert.match((await analysis.wait(mainUri)).expansion.text, /LET#edited 2/);
+  await project.close(clientUri);
+  analysis.changed(resolved, { immediate: true });
+  assert.match((await analysis.wait(mainUri)).expansion.text, /LET#disk 1/);
+
+  project.open({ ...main, uri: mainUri });
+  analysis.changed(mainUri, { immediate: true });
+  assert.equal((await analysis.wait(mainUri)).uri, mainUri);
+  assert.equal(analysis.results.has(main.uri), false);
+  assert.deepEqual(analysis.callers.get(fileIdentity(resolved)), new Set([mainUri]));
+});
+
 test("a missing source-relative include never falls back to the workspace root", async (t) => {
   const { project, analysis, uri } = await fixture(t, {
     "part.dat": "LET#wrong 1\n",

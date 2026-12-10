@@ -3,6 +3,7 @@
 const assert = require("node:assert/strict");
 const test = require("node:test");
 const { CODES, codeFor, filterDiagnostics } = require("../lib/lint-codes");
+const { preprocess } = require("../lib/preprocessor");
 
 const uri = "file:///project/main.dat";
 const location = (uri, line) => ({
@@ -90,6 +91,39 @@ test("blanket and header noqa work while quoted text and invalid code lists do n
       1,
     );
   }
+});
+
+test("NOQA uses the comment rules of each CADINP text mode and conditional", async () => {
+  const text = [
+    "+PROG TEMPLATE",
+    "HEAD $(missing) ! noqa: G004",
+    "HEAD $(missing) $ noqa: G004",
+    "<TEXT>",
+    "$(missing) $ noqa: G004",
+    "</TEXT>",
+    "TXBB heading",
+    "$(missing) ! noqa: G004",
+    "$(missing) $ noqa: G004",
+    "TXEN",
+    "LET#value $(missing) // noqa: G004",
+    "#IF $(missing) != 'noqa'",
+    "#ENDIF",
+    "END",
+  ].join("\n");
+  const expanded = await preprocess({ uri, text });
+  assert.deepEqual(
+    expanded.diagnostics.map(({ range }) => range.start.line),
+    [1, 2, 4, 7, 8, 10, 11],
+  );
+  const diagnostics = filterDiagnostics(expanded.diagnostics, {
+    uri,
+    sources: new Map([[uri, text]]),
+  });
+  assert.ok(diagnostics.every(({ code }) => code === "G004"));
+  assert.deepEqual(
+    diagnostics.map(({ range }) => range.start.line),
+    [1, 4, 7, 11],
+  );
 });
 
 test("a reusable macro can be suppressed at its definition or at one invocation", () => {

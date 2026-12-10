@@ -123,15 +123,15 @@ test("advertised expansion uses sibling definitions, nested macros, blocks, incl
 });
 
 test("closed file includes preserve NUL bytes within quoted CADINP values", async (t) => {
-  const record = "SPTP TYPE '\0\0\0\0'\n";
-  const { uri, client, expand } = await fixture(t, { "[c] geom.dat": record });
+  const fragment = "SPTP TYPE '\0\0\0\0'\n<TEXT>\n! '\0'\n</TEXT>\nTXBB heading\n! '\0'\nTXEN\n";
+  const { uri, client, expand } = await fixture(t, { "[c] geom.dat": fragment });
   const model = uri("model.dat");
   client.open(model, '+PROG SOFIMSHC\n#include "[c] geom.dat"\nEND\n');
 
   assert.deepEqual(await expand(model), {
     uri: model,
     version: 1,
-    text: `+PROG SOFIMSHC\n${record}END\n`,
+    text: `+PROG SOFIMSHC\n${fragment}END\n`,
     complete: true,
     uncertainties: [],
   });

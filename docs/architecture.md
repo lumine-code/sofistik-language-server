@@ -4,12 +4,13 @@ The server keeps source storage, environment selection, lexical navigation, expa
 
 | Component | Owns |
 | --- | --- |
-| SourceStore | Open and closed document generations, compact or full indexes, bounded disk reads, decoding and source epochs. |
+| SourceStore | One document and generation per file identity, client URIs for open buffers, compact or full indexes, and bounded disk reads. |
 | SourceResolver | Canonical include URIs and file identity; every relative include is resolved beside its owning source. |
 | EnvironmentContext | Directory selections composed from sofistik-context and sofistik-schema, supported-release decisions and preprocessing definitions with their origins. |
 | NavigationIndex | Raw include reachability, caller-specific lexical contexts, declaration bindings and navigation caches. |
 | AnalysisService | Replaceable jobs, the persistent worker, accepted analysis results, expanded dependency tracking and diagnostic contributions. |
 | AnalysisSnapshot | The entry generation, environment identity, encoding, definition input and each source actually read during analysis. |
+| SourceWatches | Dynamic LSP workspace watches and shared dependency registrations, released after the last analysis stops using them. |
 | CalculationDiagnostics | Existing calculation-log findings and their source/version validation. |
 | lexer and structure | CADINP scanner state, logical records and the document hierarchy used by symbol projection. |
 
@@ -41,12 +42,12 @@ A result is current only while its entry text, version, complete environment ide
 
 Source changes schedule analysis after 100 ms of quiet; opening and saving start it immediately. Invalidating an analysis removes its internal result and contributions without publishing a temporary empty report. The client retains its previous diagnostics and moves their markers with edits until a complete current report replaces them. Old source positions are never republished under a newer document version.
 
-Publication readiness is checked per source URI, including pending callers of shared includes. A completed caller can publish its own findings while an include shared with another pending caller waits for the complete aggregate. Pull reports use the same readiness check for the requested source and related documents. Removed include targets remain in the report history so their findings are retracted when the replacement analysis is accepted. Closing a source or ending an analysis without a result also releases pending publication.
+Publication readiness is checked per source URI, including pending callers of shared includes. A completed caller can publish its own findings while an include shared with another pending caller waits for the complete aggregate. Publication proceeds independently of file-watch registration replies. Pull reports use the same readiness check for the requested source and related documents. Removed include targets remain in the report history so their findings are retracted when the replacement analysis is accepted. Closing a source or ending an analysis without a result also releases pending publication.
 
 Imported calculation findings are invalidated in the project as soon as the source changes. Their removal is presented with the next complete diagnostic report; a pending static analysis does not restore the imported findings.
 
 ## Invalidation
 
-Navigation caches record candidate file dependencies even when an include is missing. Editing, opening, closing or discovering a source invalidates caller views that reach it; unrelated raw graphs remain cached. Schema changes invalidate affected source directories. Aggregate declaration views are invalidated whenever their constituent generations can change.
+Navigation caches record candidate file dependencies even when an include is missing. An in-progress traversal validates both the documents it read and the generations of the missing candidates it observed before caching the graph. Editing, opening, closing or discovering a source invalidates the caller views that reach it. Schema changes invalidate affected source directories. Aggregate declaration views are invalidated whenever their constituent generations can change.
 
 Expanded dependencies are tracked separately because macros, conditional branches and repeated block invocations can change the files actually read. An adjacent definition edit invalidates its directory's analyses even if it changes only preprocessing parameters or NOQA. Imported calculation findings are cleared when their source generation or selected environment changes.

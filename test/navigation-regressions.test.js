@@ -192,6 +192,30 @@ test("new include chains are discovered in one graph traversal and cached afterw
   assert.equal(contextualBuilds, builds);
 });
 
+test("an include opened during graph discovery is included in the published graph", async (t) => {
+  const { project, uri } = await fixture(t, {
+    "main.dat": "+PROG ASE\n#include first.inc\n#include second.inc\nEND\n",
+  });
+  const entered = deferred();
+  const content = deferred();
+  project.readInput = async (target) => {
+    if (target !== uri("second.inc")) return null;
+    entered.resolve();
+    return content.promise;
+  };
+  const pending = project.graphFor(uri("main.dat"));
+  await entered.promise;
+  project.open({ uri: uri("first.inc"), version: 1, text: "LET#first 1\n" });
+  content.resolve("LET#second 1\n");
+
+  const views = await pending;
+  assert.deepEqual(
+    views.map((view) => view.uri),
+    [uri("main.dat"), uri("first.inc"), uri("second.inc")],
+  );
+  assert.equal(await project.graphFor(uri("main.dat")), views);
+});
+
 test("late disk loads cannot replace a newly opened client buffer", async (t) => {
   const { project, uri } = await fixture(t);
   const entered = deferred();

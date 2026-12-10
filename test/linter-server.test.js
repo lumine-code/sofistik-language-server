@@ -906,6 +906,96 @@ test("dependency watches cover Unicode txt includes and missing inputs outside t
   assert.ok(changed.some((item) => item.data.focusOrigin.uri === pathToFileURL(local).href));
 });
 
+test(
+  "diagnostics publish before watch registration replies and late watches retire after close",
+  { timeout: 10000 },
+  async (t) => {
+    const { root, uri, client } = await fixture(t);
+    const model = uri("model.dat");
+    const pattern = path.join(root, "pending.txt").replaceAll("\\", "/");
+    const registered = Promise.withResolvers();
+    const acknowledge = Promise.withResolvers();
+    const retired = Promise.withResolvers();
+    let registrationId;
+    client.connection.onRequest("client/registerCapability", ({ registrations }) => {
+      const watch = registrations.find(({ registerOptions }) =>
+        registerOptions?.watchers?.some(({ globPattern }) => globPattern === pattern),
+      );
+      if (!watch) return null;
+      registrationId = watch.id;
+      registered.resolve(registrationId);
+      return acknowledge.promise;
+    });
+    client.connection.onRequest("client/unregisterCapability", ({ unregisterations }) => {
+      if (unregisterations.some(({ id }) => id === registrationId)) retired.resolve(registrationId);
+      return null;
+    });
+
+    client.open(model, '+PROG ASE\n#INCLUDE "pending.txt"\nEND\n');
+    const id = await registered.promise;
+    await notification(
+      client,
+      ({ method, params }) =>
+        method === "textDocument/publishDiagnostics" &&
+        params.uri === model &&
+        params.diagnostics.some(({ code }) => code === codeFor("missing-include")),
+    );
+    client.notify("textDocument/didClose", { textDocument: { uri: model } });
+    await notification(
+      client,
+      ({ method, params }) =>
+        method === "textDocument/publishDiagnostics" &&
+        params.uri === model &&
+        params.version === null,
+    );
+    acknowledge.resolve(null);
+    assert.equal(await retired.promise, id);
+  },
+);
+
+test(
+  "an include watch remains shared until the last open caller no longer needs it",
+  { timeout: 10000 },
+  async (t) => {
+    const { root, uri, client, diagnostics } = await fixture(t);
+    const pattern = path.join(root, "shared.txt").replaceAll("\\", "/");
+    const registrations = [];
+    const unregistered = [];
+    const retired = Promise.withResolvers();
+    client.connection.onRequest("client/registerCapability", (params) => {
+      for (const { id, registerOptions } of params.registrations) {
+        if (registerOptions?.watchers?.some(({ globPattern }) => globPattern === pattern))
+          registrations.push(id);
+      }
+      return null;
+    });
+    client.connection.onRequest("client/unregisterCapability", ({ unregisterations }) => {
+      for (const { id } of unregisterations) {
+        if (!registrations.includes(id)) continue;
+        unregistered.push(id);
+        retired.resolve(id);
+      }
+      return null;
+    });
+
+    const source = '+PROG ASE\n#INCLUDE "shared.txt"\nEND\n';
+    client.open(uri("a.dat"), source);
+    client.open(uri("b.dat"), source);
+    const missing = await Promise.all([diagnostics("a.dat"), diagnostics("b.dat")]);
+    for (const report of missing)
+      assert.ok(report.items.some(({ code }) => code === codeFor("missing-include")));
+    assert.equal(registrations.length, 1);
+
+    client.notify("textDocument/didClose", { textDocument: { uri: uri("a.dat") } });
+    await diagnostics("b.dat");
+    assert.deepEqual(unregistered, []);
+
+    client.change(uri("b.dat"), [{ text: "+PROG ASE\nEND\n" }]);
+    assert.deepEqual((await diagnostics("b.dat")).items, []);
+    assert.equal(await retired.promise, registrations[0]);
+  },
+);
+
 test("ordinary included findings publish at their source and appear in related pull reports", async (t) => {
   const { uri, client, diagnostics } = await fixture(t, { "part.dat": BAD });
   const root = uri("model.dat");

@@ -169,6 +169,16 @@ test("SPS comparisons align numeric strings and retain lexical decimal ordering"
   }
 });
 
+test("ELIF selects the same alternative branch as ELSEIF", async () => {
+  for (const directive of ["#elif", "#elseif"]) {
+    const result = await preprocess(
+      entry(`#if 0\nno\n${directive} 1 != 0\nyes\n#else\nno\n#endif\n`),
+    );
+    assert.equal(result.text, "yes\n");
+    assert.deepEqual(result.diagnostics, []);
+  }
+});
+
 test("external parameters and NAME/PROJECT defaults remain redefinable", async () => {
   const result = await preprocess(
     entry("TXA $(NAME) $(PROJECT) $(MODE)\n#define mode=local\nTXA $(mode)\n"),

@@ -222,7 +222,7 @@ test("real protocol refreshes automatic selections on requests and save without 
 
 test("semantic requests reuse watched definitions and poll when a watch is unavailable", async (t) => {
   for (const watch of ["accepted", "unsupported", "rejected"]) {
-    await t.test(watch, async (t) => {
+    await t.test(watch, { timeout: 10000 }, async (t) => {
       const root = await directory(t);
       let version = "2026";
       let definitionReads = 0;
@@ -244,14 +244,40 @@ test("semantic requests reuse watched definitions and poll when a watch is unava
         new StreamMessageReader(fromServer),
         new StreamMessageWriter(toServer),
       );
+      const workspaceRequested = Promise.withResolvers();
+      const workspaceAccepted = Promise.withResolvers();
+      const acknowledge = Promise.withResolvers();
+      const isWorkspace = (options) =>
+        options?.watchers?.some(({ globPattern }) => typeof globPattern === "object");
+      if (watch === "accepted") {
+        const register = server.client.register.bind(server.client);
+        server.client.register = (type, options) => {
+          const registration = register(type, options);
+          if (isWorkspace(options)) {
+            // Wait for the resolved handle to reach the server's watcher owner.
+            void registration.then(
+              () => setImmediate(workspaceAccepted.resolve),
+              workspaceAccepted.reject,
+            );
+          }
+          return registration;
+        };
+      }
       client.onNotification(() => {});
-      client.onRequest("client/registerCapability", () => {
+      client.onRequest("client/registerCapability", ({ registrations }) => {
         if (watch === "rejected") throw new Error("Watching unavailable");
+        if (watch === "accepted") {
+          if (registrations.some(({ registerOptions }) => isWorkspace(registerOptions)))
+            workspaceRequested.resolve();
+          return acknowledge.promise;
+        }
         return null;
       });
+      client.onRequest("client/unregisterCapability", () => null);
       client.listen();
       startServer(server, { resolver });
       t.after(async () => {
+        acknowledge.resolve(null);
         await client.sendRequest("shutdown");
         client.dispose();
         server.dispose();
@@ -270,6 +296,7 @@ test("semantic requests reuse watched definitions and poll when a watch is unava
         },
       });
       await client.sendNotification("initialized", {});
+      if (watch === "accepted") await workspaceRequested.promise;
       const textDocument = { uri: canonicalUri(path.join(root, "model.dat")) };
       await client.sendNotification("textDocument/didOpen", {
         textDocument: {
@@ -286,6 +313,14 @@ test("semantic requests reuse watched definitions and poll when a watch is unava
           range: { start: { line: 1, character: 0 }, end: { line: 2, character: 0 } },
         });
       assert.equal((await full()).data.length, 5);
+      if (watch === "accepted") {
+        definitionReads = 0;
+        assert.deepEqual(await full(), await visible());
+        assert.equal(definitionReads, 2);
+        acknowledge.resolve(null);
+        await workspaceAccepted.promise;
+        assert.equal((await full()).data.length, 5);
+      }
       definitionReads = 0;
       assert.deepEqual(await full(), await visible());
       assert.equal(definitionReads, watch === "accepted" ? 0 : 2);

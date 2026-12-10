@@ -29,6 +29,22 @@ test("module and command context survive END and transparent auxiliaries", () =>
   );
 });
 
+test("ELIF is a preprocessor conditional alias and retains macro navigation", () => {
+  for (const directive of ["#elif", "#elseif"]) {
+    const text = `#define selected=1\n#if 0\n${directive} $(selected) != 0\n#endif\n`;
+    const index = createIndex(text, target());
+    assert.equal(index.lines[2].records[0].kind, "preprocessor");
+    assert.deepEqual(
+      index.lines[2].occurrences.map(({ name, namespace }) => [name, namespace]),
+      [["selected", "macro"]],
+    );
+    assert.equal(
+      index.definitionsAt({ line: 2, character: directive.length + 4 })[0].name,
+      "selected",
+    );
+  }
+});
+
 test("continues logical record through annotated $$ and handles semicolons", () => {
   const text = "+PROG SOFIMSHA\nNODE 1 X 0 $$ note; not code\n Y 2 Z 3 ; NODE 2 X 4\nEND\n";
   const index = createIndex(text, target());

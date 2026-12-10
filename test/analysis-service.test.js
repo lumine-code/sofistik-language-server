@@ -49,8 +49,6 @@ async function fixture(t, options = {}) {
   const invalidated = [];
   const errors = [];
   const project = {
-    documents: new Map(),
-    documentEpochs: new Map(),
     skippedInputs: new Set(),
     settings: { encoding: "utf-8" },
     diagnostics: () => [],
@@ -60,8 +58,7 @@ async function fixture(t, options = {}) {
     },
   };
   project.sources = new SourceStore(project);
-  project.sources.documents = project.documents;
-  project.sources.documentEpochs = project.documentEpochs;
+  project.documents = project.sources.documents;
   project.environment = new EnvironmentContext();
   const touch = (sourceUri) => project.sources.touchDocument(sourceUri);
   const open = (name, text) => {
