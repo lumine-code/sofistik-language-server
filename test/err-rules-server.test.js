@@ -107,7 +107,7 @@ test("stdio keeps expression values unknown and points to definite invalid table
   assert.equal(rows[0].data.programAnchor.range.start.line, 0);
 });
 
-test("new Takeda bounds activate only for 2026 and preserve parameter focus and header NOQA", async (t) => {
+test("Takeda bounds activate from 2026 and preserve parameter focus and header NOQA", async (t) => {
   const { uri, client, diagnostics, configure } = await fixture(t, "2025");
   const source = "+PROG CSA\nTASK TYPE PHNG\nEXPO OPT SMAT MTYP MTAK TAY 1.2\nEND\n";
   client.open(uri, source);
@@ -134,6 +134,31 @@ test("new Takeda bounds activate only for 2026 and preserve parameter focus and 
     3,
   );
   assert.ok((await diagnostics()).some(({ code }) => code === "CS005"));
+  await configure("2027", "DE");
+  assert.ok((await diagnostics()).some(({ code }) => code === "CS005"));
+});
+
+test("switching a project to 2027 enables SLAB completions and diagnostics", async (t) => {
+  const { uri, client, diagnostics, configure } = await fixture(t, "2026");
+  client.open(uri, "+PROG SLAB\nDEFL LTRM AUTO\nCOPY NO 1\nEND\n");
+  const completions = () =>
+    client.request("textDocument/completion", {
+      textDocument: { uri },
+      position: { line: 1, character: 10 },
+    });
+  assert.ok((await diagnostics()).some(({ code }) => code === "G301"));
+  await configure("2027", "EN");
+  assert.deepEqual(
+    (await diagnostics()).map(({ code }) => code),
+    ["SLB001"],
+  );
+  assert.ok((await completions()).some(({ label }) => label === "AUTO"));
+  await configure("2026", "EN");
+  assert.deepEqual(
+    (await diagnostics()).map(({ code }) => code),
+    ["G301"],
+  );
+  assert.ok(!(await completions()).some(({ label }) => label === "AUTO"));
 });
 
 test("new control diagnostics use unique codes without duplicate orphan reports", async (t) => {

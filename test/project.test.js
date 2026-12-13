@@ -4,6 +4,7 @@ const os = require("node:os");
 const path = require("node:path");
 const test = require("node:test");
 const { SofistikContextResolver } = require("@lumine-code/sofistik-context");
+const { getMetadata } = require("@lumine-code/sofistik-schema");
 const { SofistikProject, canonicalUri } = require("../lib/project");
 const { hover } = require("../lib/features");
 
@@ -12,7 +13,7 @@ async function fixture(t, files, definition = "SOF_VERSION = 2026\n") {
   if (definition !== null) await fs.writeFile(path.join(root, "sofistik.def"), definition);
   for (const [name, text] of Object.entries(files)) await fs.writeFile(path.join(root, name), text);
   const resolver = new SofistikContextResolver({
-    fallbackVersion: "2026",
+    fallbackVersion: () => getMetadata().versions.at(-1),
     root: path.join(root, "absent-installation"),
   });
   const project = new SofistikProject(root, {}, { resolver });
@@ -33,7 +34,7 @@ test("offline project resolution ignores headers and uses the newest data withou
     null,
   );
   const target = (await project.loadDocument(uri("main.dat"))).target;
-  assert.equal(target.version, "2026");
+  assert.equal(target.version, "2027");
   assert.equal(target.language, "en");
   assert.equal(target.installed, false);
   assert.equal(target.versionSource, "fallback");

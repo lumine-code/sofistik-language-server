@@ -46,6 +46,7 @@ Source ranges identify the original variable, proven invalid value or record, ev
 | RS     | RESULTS      |
 | SW     | SHEARWALL    |
 | SI     | SIR          |
+| SLB    | SLAB         |
 | SL     | SOFILOAD     |
 | PL     | PLBCONVERTER |
 | SHA    | SOFIMSHA     |
@@ -119,133 +120,134 @@ AS001 and CM002 are reserved but inactive: their native ERR messages do not iden
 
 | Code | Module | Rule | Verified releases |
 | --- | --- | --- | --- |
-| AQB001 | AQB | An AND continuation needs an earlier combination in the current input block. | 2018, 2020, 2022, 2023, 2024, 2025, 2026 |
-| AQB002 | AQB | EIGE RH must lie in its accepted numeric interval. | 2018, 2020, 2022, 2023, 2024, 2025, 2026 |
-| AQB003 | AQB | EIGE TEMP must lie in its accepted numeric interval. | 2018, 2020, 2022, 2023, 2024, 2025, 2026 |
-| AQB004 | AQB | Creep processing excludes GMAX and GMIN combination modes. | 2018, 2020, 2022, 2023, 2024, 2025, 2026 |
-| AQ001 | AQUA | A vertex record needs an active polygon definition. | 2018, 2020, 2022, 2023, 2024, 2025, 2026 |
+| AQB001 | AQB | An AND continuation needs an earlier combination in the current input block. | 2018, 2020, 2022, 2023, 2024, 2025, 2026, 2027 |
+| AQB002 | AQB | EIGE RH must lie in its accepted numeric interval. | 2018, 2020, 2022, 2023, 2024, 2025, 2026, 2027 |
+| AQB003 | AQB | EIGE TEMP must lie in its accepted numeric interval. | 2018, 2020, 2022, 2023, 2024, 2025, 2026, 2027 |
+| AQB004 | AQB | Creep processing excludes GMAX and GMIN combination modes. | 2018, 2020, 2022, 2023, 2024, 2025, 2026, 2027 |
+| AQ001 | AQUA | A vertex record needs an active polygon definition. | 2018, 2020, 2022, 2023, 2024, 2025, 2026, 2027 |
 | AS001 | ASE | Reserved; the single-step restriction has no verified input-only trigger. | Inactive |
-| AS002 | ASE | A launch record cannot combine its DX translation and PHI rotation inputs. | 2018, 2020, 2022, 2023, 2024, 2025, 2026 |
-| AS003 | ASE | A rotation axis must not define all three center coordinates in LAUN. | 2018, 2020, 2022, 2023, 2024, 2025, 2026 |
-| BD001 | BDK | CTRL SFAC must lie in its accepted numeric interval. | 2018, 2020, 2022, 2023, 2024, 2025, 2026 |
-| BE001 | BEMESS | MREI FFCT must lie in its accepted numeric interval. | 2018, 2020, 2022, 2023, 2024, 2025, 2026 |
-| BE002 | BEMESS | The explicit K and KC reinforcement coefficients are restricted to their input interval. | 2018, 2020, 2022, 2023, 2024, 2025, 2026 |
-| BE003 | BEMESS | CTRL GALF must lie in its accepted numeric interval. | 2018, 2020, 2022, 2023, 2024, 2025, 2026 |
-| BE004 | BEMESS | The reinforcement direction input accepts at most two explicit coordinate components. | 2018, 2020, 2022, 2023, 2024, 2025, 2026 |
-| BE005 | BEMESS | Explicit material strength and strain inputs must have the documented positive sign. | 2018, 2020, 2022, 2023, 2024, 2025, 2026 |
-| BE006 | BEMESS | The concrete strain C1 uses a negative sign. | 2018, 2020, 2022, 2023, 2024, 2025, 2026 |
-| CL001 | COLUMN | A positive fire resistance class must be one of the supported classes. | 2018, 2020, 2022, 2023, 2024, 2025, 2026 |
-| CP001 | COMPOSITE | A ULS task cannot select the serviceability PERM or RARE check. | 2025, 2026 |
-| CP002 | COMPOSITE | A SLS task cannot use the listed ultimate design check modes. | 2025, 2026 |
-| CP003 | COMPOSITE | The crack width input is limited to the documented discrete choices. | 2025, 2026 |
-| CP004 | COMPOSITE | TS BETA must lie in its accepted numeric interval. | 2025, 2026 |
-| CP005 | COMPOSITE | Selection properties require an earlier selection definition. | 2024, 2025, 2026 |
-| CS001 | CSA | An explicit load-set number must be positive. | 2026 |
-| CM001 | CSM | A safety-factor override supplies both ultimate and accidental factors. | 2020, 2022, 2023, 2024, 2025, 2026 |
+| AS002 | ASE | A launch record cannot combine its DX translation and PHI rotation inputs. | 2018, 2020, 2022, 2023, 2024, 2025, 2026, 2027 |
+| AS003 | ASE | A rotation axis must not define all three center coordinates in LAUN. | 2018, 2020, 2022, 2023, 2024, 2025, 2026, 2027 |
+| BD001 | BDK | CTRL SFAC must lie in its accepted numeric interval. | 2018, 2020, 2022, 2023, 2024, 2025, 2026, 2027 |
+| BE001 | BEMESS | MREI FFCT must lie in its accepted numeric interval. | 2018, 2020, 2022, 2023, 2024, 2025, 2026, 2027 |
+| BE002 | BEMESS | The explicit K and KC reinforcement coefficients are restricted to their input interval. | 2018, 2020, 2022, 2023, 2024, 2025, 2026, 2027 |
+| BE003 | BEMESS | CTRL GALF must lie in its accepted numeric interval. | 2018, 2020, 2022, 2023, 2024, 2025, 2026, 2027 |
+| BE004 | BEMESS | The reinforcement direction input accepts at most two explicit coordinate components. | 2018, 2020, 2022, 2023, 2024, 2025, 2026, 2027 |
+| BE005 | BEMESS | Explicit material strength and strain inputs must have the documented positive sign. | 2018, 2020, 2022, 2023, 2024, 2025, 2026, 2027 |
+| BE006 | BEMESS | The concrete strain C1 uses a negative sign. | 2018, 2020, 2022, 2023, 2024, 2025, 2026, 2027 |
+| CL001 | COLUMN | A positive fire resistance class must be one of the supported classes. | 2018, 2020, 2022, 2023, 2024, 2025, 2026, 2027 |
+| CP001 | COMPOSITE | A ULS task cannot select the serviceability PERM or RARE check. | 2025, 2026, 2027 |
+| CP002 | COMPOSITE | A SLS task cannot use the listed ultimate design check modes. | 2025, 2026, 2027 |
+| CP003 | COMPOSITE | The crack width input is limited to the documented discrete choices. | 2025, 2026, 2027 |
+| CP004 | COMPOSITE | TS BETA must lie in its accepted numeric interval. | 2025, 2026, 2027 |
+| CP005 | COMPOSITE | Selection properties require an earlier selection definition. | 2024, 2025, 2026, 2027 |
+| CS001 | CSA | An explicit load-set number must be positive. | 2026, 2027 |
+| CM001 | CSM | A safety-factor override supplies both ultimate and accidental factors. | 2020, 2022, 2023, 2024, 2025, 2026, 2027 |
 | CM002 | CSM | Reserved; the FMAX upper bound has no verified input-only trigger. | Inactive |
-| CM003 | CSM | These construction-stage numbers are zero or reserved identifiers. | 2018, 2020, 2022, 2023, 2024, 2025, 2026 |
-| CM004 | CSM | The stage cantilever mode must use a supported numeric selector. | 2023, 2024, 2025, 2026 |
-| CM005 | CSM | Variable-temperature mode excludes the conventional explicit height inputs. | 2023, 2024, 2025, 2026 |
-| DY001 | DYNA | A transient time-stepping block cannot also request response spectra. | 2018, 2020, 2022, 2023, 2024, 2025, 2026 |
-| DR001 | DYNR | Response-spectrum damping values cannot be negative. | 2018, 2020, 2022, 2023, 2024, 2025, 2026 |
-| EL001 | ELLA | Individual train-load records require an earlier train definition. | 2018, 2020, 2022, 2023, 2024, 2025, 2026 |
-| FT001 | FOOTING | An action identifier must begin with a supported action family letter. | 2018, 2020, 2022, 2023, 2024, 2025, 2026 |
-| HA001 | HASE | An explicit FLEX selector must use the substructure category. | 2018, 2020, 2022, 2023, 2024, 2025, 2026 |
-| HA002 | HASE | Internal and imported pile declarations must use separate input blocks. | 2018, 2020, 2022, 2023, 2024, 2025, 2026 |
-| HY001 | HYDRA | These hydraulic boundary types do not accept the directional differential inputs. | 2018, 2020, 2022, 2023, 2024, 2025, 2026 |
-| TA001 | TALPA | CGRP FACS must lie in its accepted numeric interval. | 2018, 2020, 2022, 2023, 2024, 2025, 2026 |
-| TA002 | TALPA | CGRP K must lie in its accepted numeric interval. | 2018, 2020, 2022, 2023, 2024, 2025, 2026 |
-| TA003 | TALPA | CGRP ALPH must lie in its accepted numeric interval. | 2018, 2020, 2022, 2023, 2024, 2025, 2026 |
-| SHA001 | SOFIMSHA | IMPD requires an earlier IMPO import definition. | 2018, 2020, 2022, 2023, 2024, 2025, 2026 |
-| SHA002 | SOFIMSHA | CTRL NODE must be defined before SYST. | 2018, 2020, 2022, 2023, 2024, 2025, 2026 |
-| SHA003 | SOFIMSHA | UBND requires an earlier UMSH definition. | 2018, 2020, 2022, 2023, 2024, 2025, 2026 |
-| SHA004 | SOFIMSHA | BSEC requires a preceding BEAM definition or explicit NO and X. | 2018, 2020, 2022, 2023, 2024, 2025, 2026 |
-| SHA005 | SOFIMSHA | GRP BASE requires SYST GDIV 0. | 2018, 2020, 2022, 2023, 2024, 2025, 2026 |
-| SHC001 | SOFIMSHC | GRP BASE is incompatible with a positive SYST GDIV. | 2018, 2020, 2022, 2023, 2024, 2025, 2026 |
-| SHC002 | SOFIMSHC | An implicit geometric axis property needs an earlier GAX definition. | 2018, 2020, 2022, 2023, 2024, 2025, 2026 |
-| SHC003 | SOFIMSHC | Geometric area properties require an earlier GAR definition. | 2018, 2020, 2022, 2023, 2024, 2025, 2026 |
-| SL007 | SOFILOAD | PUSH requires NLCC > 0. | 2022, 2023, 2024, 2025, 2026 |
-| SL008 | SOFILOAD | LTD requires SRLC > 0. | 2025, 2026 |
-| SL009 | SOFILOAD | LTD MOD cannot use SRCT ALL or TRGT AUTO/FALL. | 2025, 2026 |
-| SL010 | SOFILOAD | LTD IGN permits only SLN, SPT, GRP or GUID selections. | 2025, 2026 |
-| SL011 | SOFILOAD | LTD HMOM AUTO requires TYPE MOMT. | 2025, 2026 |
-| SL012 | SOFILOAD | TRB requires NO > 0. | 2026 |
-| SL013 | SOFILOAD | TRBP requires POLY >= 1. | 2026 |
-| TD001 | TENDON | PTUV requires RH > 0; RV > 0. | 2018, 2020, 2022, 2023, 2024, 2025, 2026 |
-| TD002 | TENDON | PTUV RH/RV require DUS and DVS to be zero. | 2018, 2020, 2022, 2023, 2024, 2025, 2026 |
-| TD003 | TENDON | PTUV X is available only for TYPE BEAM. | 2018, 2020, 2022, 2023, 2024, 2025, 2026 |
-| TD004 | TENDON | AXES KIND AUTO/QUAD requires TYPE REFX or POLY. | 2023, 2024, 2025, 2026 |
-| TD005 | TENDON | LOAD requires LC > 0. | 2018, 2020, 2022, 2023, 2024, 2025, 2026 |
-| TD006 | TENDON | TEND requires NOT >= 1 <= 1000000. | 2023, 2024, 2025, 2026 |
-| TD007 | TENDON | TENDON supports only SIZE FORM URS. | 2023, 2024, 2025, 2026 |
-| TX001 | TEXTILE | Only one CUTT record is allowed in an input block. | 2018, 2020, 2022, 2023, 2024, 2025, 2026 |
-| TX002 | TEXTILE | COMP S1/S2 requires N >= 2 <= 10. | 2018, 2020, 2022, 2023, 2024, 2025, 2026 |
-| ST001 | STAR | Only one DESI record is allowed in an input block. | 2018, 2020, 2022, 2023, 2024, 2025, 2026 |
-| ST002 | STAR | Only one NSTR record is allowed in an input block. | 2018, 2020, 2022, 2023, 2024, 2025, 2026 |
-| MX002 | MAXIMA | ACT requires TYPE. | 2018, 2020, 2022, 2023, 2024, 2025, 2026 |
-| MX003 | MAXIMA | ACT TYPE must begin with an ASCII letter. | 2018, 2020, 2022, 2023, 2024, 2025, 2026 |
-| MX004 | MAXIMA | SUPP requires ETYP. | 2020, 2022, 2023, 2024, 2025, 2026 |
-| MX005 | MAXIMA | SUPP EXTR SRSS requires COMB EXTR STAN. | 2018, 2020, 2022, 2023, 2024, 2025, 2026 |
-| MX006 | MAXIMA | SUPP ETYP SPAC requires COMB EXTR NONL or STAN. | 2018, 2020, 2022, 2023, 2024, 2025, 2026 |
-| MX007 | MAXIMA | SUM requires COMB EXTR STAN. | 2018, 2020, 2022, 2023, 2024, 2025, 2026 |
-| MX008 | MAXIMA | ACT is unavailable with COMB EXTR EXPL. | 2018, 2020, 2022, 2023, 2024, 2025, 2026 |
-| MX009 | MAXIMA | ADD FACF is unavailable when FACU is GAM, PSIG, PS1G, PS2G or P1SG. | 2018, 2020, 2022, 2023, 2024, 2025, 2026 |
-| WG001 | WING | DCDB requires NUMB > 0. | 2018, 2020, 2022, 2023, 2024, 2025, 2026 |
-| WG002 | WING | DVDF requires NUMB > 0. | 2018, 2020, 2022, 2023, 2024, 2025, 2026 |
-| WG003 | WING | DDEF requires NUMB > 0. | 2018, 2020, 2022, 2023, 2024, 2025, 2026 |
-| WG004 | WING | DFNC requires NUMB > 0. | 2018, 2020, 2022, 2023, 2024, 2025, 2026 |
-| WG005 | WING | DMET requires NUMB > 0. | 2018, 2020, 2022, 2023, 2024, 2025, 2026 |
-| WG006 | WING | DVAL requires NUMB > 0. | 2018, 2020, 2022, 2023, 2024, 2025, 2026 |
-| WG007 | WING | DUTP requires NUMB > 0. | 2018, 2020, 2022, 2023, 2024, 2025, 2026 |
-| WG008 | WING | DETP requires NUMB > 0. | 2018, 2020, 2022, 2023, 2024, 2025, 2026 |
-| WG009 | WING | DGRP requires NUMB > 0. | 2018, 2020, 2022, 2023, 2024, 2025, 2026 |
-| RS001 | RESULTS | A JOIN specifying a column requires both COL1 and COL2. | 2018, 2020, 2022, 2023, 2024, 2025, 2026 |
-| SW001 | SHEARWALL | DESI requires SCMC >= 0.1; SCMS >= 0.1. | 2024, 2025, 2026 |
-| FC001 | FEACHECK | SOFT requires MR1L >= 0; SRX1 >= 0; SRX3 >= 0; MR1L <= MR1U; SRX1 <= SR1; SRX3 <= SR3; SR1 <= SR3. | 2022, 2023, 2024, 2025, 2026 |
-| FC002 | FEACHECK | WEAK requires TAUC > 0; TAUS > 0; CR1X >= 0; CR1X <= CR1. | 2022, 2023, 2024, 2025, 2026 |
-| FC003 | FEACHECK | SHPR requires QD >= 1; IMP >= 1. | 2022, 2023, 2024, 2025, 2026 |
-| FC004 | FEACHECK | DRFT requires D2HX >= 0; NRED >= 0 <= 1. | 2022, 2023, 2024, 2025, 2026 |
-| FC005 | FEACHECK | PDEL requires THT1 >= 0; THT1 <= THT2; THT2 <= THTX. | 2022, 2023, 2024, 2025, 2026 |
-| FC006 | FEACHECK | SELE requires ZLVB < ZLVT. | 2024, 2025, 2026 |
-| FB001 | FEABENCH | LCPY requires . | 2023, 2024, 2025, 2026 |
-| MX010 | MAXIMA | COMB requires NO >= 1 <= 999. | 2022, 2023, 2024, 2025, 2026 |
-| WG010 | WING | DCDB requires KW >= 0. | 2018, 2020, 2022, 2023, 2024, 2025, 2026 |
-| WG011 | WING | DCDB requires INT >= 0. | 2018, 2020, 2022, 2023, 2024, 2025, 2026 |
-| WG012 | WING | DCDB requires FLOA >= 0. | 2018, 2020, 2022, 2023, 2024, 2025, 2026 |
-| DM001 | DBME | An explicitly negative destination load-case number is rejected. Zero is not rejected by this rule. | 2025, 2026 |
-| DP001 | DBPRIN | The explicit beam-stiffness ITEM combination is unsupported in this print module. | 2018, 2020, 2022, 2023, 2024, 2025, 2026 |
-| RL001 | RELY | Each VAR requires a nonempty name. | 2018, 2020, 2022, 2023, 2024, 2025, 2026 |
-| RL002 | RELY | A VAR selects its distribution using exactly one of TYPE and TID. | 2018, 2020, 2022, 2023, 2024, 2025, 2026 |
-| RL003 | RELY | EXDS sampling from DAT needs a nonempty SAIF filename. | 2018, 2020, 2022, 2023, 2024, 2025, 2026 |
-| RL004 | RELY | An explicitly supplied SLSF record selects exactly one of VARN and EXPR. | 2018, 2020, 2022, 2023, 2024, 2025, 2026 |
-| RL005 | RELY | SLSF cannot specify VARN and EXPR together. | 2026 |
-| FB002 | FEABENCH | An explicit numeric time duration must be positive. | 2024, 2025, 2026 |
-| FB003 | FEABENCH | An explicit numeric time step must be positive. | 2024, 2025, 2026 |
-| FB004 | FEABENCH | A specified load-train speed must be positive; TDIR controls its direction. | 2024, 2025, 2026 |
-| FB005 | FEABENCH | Explicit convergence tolerance, maximum steps and maximum study iterations must be positive. | 2024, 2025, 2026 |
-| FB006 | FEABENCH | Reject explicit reduction factors outside the unit interval. The ERR wording does not settle endpoints; do not reject exactly 0 or 1 from this descriptor. | 2024, 2025, 2026 |
-| FB007 | FEABENCH | When requesting newly computed eigenmodes, an explicit numeric count must be positive. | 2022, 2023, 2024, 2025, 2026 |
-| CS002 | CSA | An explicit compressive strain limit must be nonpositive. | 2025, 2026 |
-| CS003 | CSA | An explicit tensile strain limit must be nonnegative. | 2025, 2026 |
-| CS004 | CSA | Within category/criteria definition TASK PERF, PCRT must follow an active PCAT record. | 2025, 2026 |
-| G203 | AQB, ASE, STAR, TALPA | Reject explicit KMIN above 1 or KMAX below 1 in this shared strain-analysis record. | 2018, 2020, 2022, 2023, 2024, 2025, 2026 |
-| G204 | AQB, ASE, STAR, TALPA | An explicitly supplied ALPH must satisfy 0 < ALPH <= 0.99 in the mapped strain-analysis record. | 2018, 2020, 2022, 2023, 2024, 2025, 2026 |
+| CM003 | CSM | These construction-stage numbers are zero or reserved identifiers. | 2018, 2020, 2022, 2023, 2024, 2025, 2026, 2027 |
+| CM004 | CSM | The stage cantilever mode must use a supported numeric selector. | 2023, 2024, 2025, 2026, 2027 |
+| CM005 | CSM | Variable-temperature mode excludes the conventional explicit height inputs. | 2023, 2024, 2025, 2026, 2027 |
+| DY001 | DYNA | A transient time-stepping block cannot also request response spectra. | 2018, 2020, 2022, 2023, 2024, 2025, 2026, 2027 |
+| DR001 | DYNR | Response-spectrum damping values cannot be negative. | 2018, 2020, 2022, 2023, 2024, 2025, 2026, 2027 |
+| EL001 | ELLA | Individual train-load records require an earlier train definition. | 2018, 2020, 2022, 2023, 2024, 2025, 2026, 2027 |
+| FT001 | FOOTING | An action identifier must begin with a supported action family letter. | 2018, 2020, 2022, 2023, 2024, 2025, 2026, 2027 |
+| HA001 | HASE | An explicit FLEX selector must use the substructure category. | 2018, 2020, 2022, 2023, 2024, 2025, 2026, 2027 |
+| HA002 | HASE | Internal and imported pile declarations must use separate input blocks. | 2018, 2020, 2022, 2023, 2024, 2025, 2026, 2027 |
+| HY001 | HYDRA | These hydraulic boundary types do not accept the directional differential inputs. | 2018, 2020, 2022, 2023, 2024, 2025, 2026, 2027 |
+| TA001 | TALPA | CGRP FACS must lie in its accepted numeric interval. | 2018, 2020, 2022, 2023, 2024, 2025, 2026, 2027 |
+| TA002 | TALPA | CGRP K must lie in its accepted numeric interval. | 2018, 2020, 2022, 2023, 2024, 2025, 2026, 2027 |
+| TA003 | TALPA | CGRP ALPH must lie in its accepted numeric interval. | 2018, 2020, 2022, 2023, 2024, 2025, 2026, 2027 |
+| SHA001 | SOFIMSHA | IMPD requires an earlier IMPO import definition. | 2018, 2020, 2022, 2023, 2024, 2025, 2026, 2027 |
+| SHA002 | SOFIMSHA | CTRL NODE must be defined before SYST. | 2018, 2020, 2022, 2023, 2024, 2025, 2026, 2027 |
+| SHA003 | SOFIMSHA | UBND requires an earlier UMSH definition. | 2018, 2020, 2022, 2023, 2024, 2025, 2026, 2027 |
+| SHA004 | SOFIMSHA | BSEC requires a preceding BEAM definition or explicit NO and X. | 2018, 2020, 2022, 2023, 2024, 2025, 2026, 2027 |
+| SHA005 | SOFIMSHA | GRP BASE requires SYST GDIV 0. | 2018, 2020, 2022, 2023, 2024, 2025, 2026, 2027 |
+| SHC001 | SOFIMSHC | GRP BASE is incompatible with a positive SYST GDIV. | 2018, 2020, 2022, 2023, 2024, 2025, 2026, 2027 |
+| SHC002 | SOFIMSHC | An implicit geometric axis property needs an earlier GAX definition. | 2018, 2020, 2022, 2023, 2024, 2025, 2026, 2027 |
+| SHC003 | SOFIMSHC | Geometric area properties require an earlier GAR definition. | 2018, 2020, 2022, 2023, 2024, 2025, 2026, 2027 |
+| SL007 | SOFILOAD | PUSH requires NLCC > 0. | 2022, 2023, 2024, 2025, 2026, 2027 |
+| SL008 | SOFILOAD | LTD requires SRLC > 0. | 2025, 2026, 2027 |
+| SL009 | SOFILOAD | LTD MOD cannot use SRCT ALL or TRGT AUTO/FALL. | 2025, 2026, 2027 |
+| SL010 | SOFILOAD | LTD IGN permits only SLN, SPT, GRP or GUID selections. | 2025, 2026, 2027 |
+| SL011 | SOFILOAD | LTD HMOM AUTO requires TYPE MOMT. | 2025, 2026, 2027 |
+| SL012 | SOFILOAD | TRB requires NO > 0. | 2026, 2027 |
+| SL013 | SOFILOAD | TRBP requires POLY >= 1. | 2026, 2027 |
+| TD001 | TENDON | PTUV requires RH > 0; RV > 0. | 2018, 2020, 2022, 2023, 2024, 2025, 2026, 2027 |
+| TD002 | TENDON | PTUV RH/RV require DUS and DVS to be zero. | 2018, 2020, 2022, 2023, 2024, 2025, 2026, 2027 |
+| TD003 | TENDON | PTUV X is available only for TYPE BEAM. | 2018, 2020, 2022, 2023, 2024, 2025, 2026, 2027 |
+| TD004 | TENDON | AXES KIND AUTO/QUAD requires TYPE REFX or POLY. | 2023, 2024, 2025, 2026, 2027 |
+| TD005 | TENDON | LOAD requires LC > 0. | 2018, 2020, 2022, 2023, 2024, 2025, 2026, 2027 |
+| TD006 | TENDON | TEND requires NOT >= 1 <= 1000000. | 2023, 2024, 2025, 2026, 2027 |
+| TD007 | TENDON | TENDON supports only SIZE FORM URS. | 2023, 2024, 2025, 2026, 2027 |
+| TX001 | TEXTILE | Only one CUTT record is allowed in an input block. | 2018, 2020, 2022, 2023, 2024, 2025, 2026, 2027 |
+| TX002 | TEXTILE | COMP S1/S2 requires N >= 2 <= 10. | 2018, 2020, 2022, 2023, 2024, 2025, 2026, 2027 |
+| ST001 | STAR | Only one DESI record is allowed in an input block. | 2018, 2020, 2022, 2023, 2024, 2025, 2026, 2027 |
+| ST002 | STAR | Only one NSTR record is allowed in an input block. | 2018, 2020, 2022, 2023, 2024, 2025, 2026, 2027 |
+| MX002 | MAXIMA | ACT requires TYPE. | 2018, 2020, 2022, 2023, 2024, 2025, 2026, 2027 |
+| MX003 | MAXIMA | ACT TYPE must begin with an ASCII letter. | 2018, 2020, 2022, 2023, 2024, 2025, 2026, 2027 |
+| MX004 | MAXIMA | SUPP requires ETYP. | 2020, 2022, 2023, 2024, 2025, 2026, 2027 |
+| MX005 | MAXIMA | SUPP EXTR SRSS requires COMB EXTR STAN. | 2018, 2020, 2022, 2023, 2024, 2025, 2026, 2027 |
+| MX006 | MAXIMA | SUPP ETYP SPAC requires COMB EXTR NONL or STAN. | 2018, 2020, 2022, 2023, 2024, 2025, 2026, 2027 |
+| MX007 | MAXIMA | SUM requires COMB EXTR STAN. | 2018, 2020, 2022, 2023, 2024, 2025, 2026, 2027 |
+| MX008 | MAXIMA | ACT is unavailable with COMB EXTR EXPL. | 2018, 2020, 2022, 2023, 2024, 2025, 2026, 2027 |
+| MX009 | MAXIMA | ADD FACF is unavailable when FACU is GAM, PSIG, PS1G, PS2G or P1SG. | 2018, 2020, 2022, 2023, 2024, 2025, 2026, 2027 |
+| WG001 | WING | DCDB requires NUMB > 0. | 2018, 2020, 2022, 2023, 2024, 2025, 2026, 2027 |
+| WG002 | WING | DVDF requires NUMB > 0. | 2018, 2020, 2022, 2023, 2024, 2025, 2026, 2027 |
+| WG003 | WING | DDEF requires NUMB > 0. | 2018, 2020, 2022, 2023, 2024, 2025, 2026, 2027 |
+| WG004 | WING | DFNC requires NUMB > 0. | 2018, 2020, 2022, 2023, 2024, 2025, 2026, 2027 |
+| WG005 | WING | DMET requires NUMB > 0. | 2018, 2020, 2022, 2023, 2024, 2025, 2026, 2027 |
+| WG006 | WING | DVAL requires NUMB > 0. | 2018, 2020, 2022, 2023, 2024, 2025, 2026, 2027 |
+| WG007 | WING | DUTP requires NUMB > 0. | 2018, 2020, 2022, 2023, 2024, 2025, 2026, 2027 |
+| WG008 | WING | DETP requires NUMB > 0. | 2018, 2020, 2022, 2023, 2024, 2025, 2026, 2027 |
+| WG009 | WING | DGRP requires NUMB > 0. | 2018, 2020, 2022, 2023, 2024, 2025, 2026, 2027 |
+| RS001 | RESULTS | A JOIN specifying a column requires both COL1 and COL2. | 2018, 2020, 2022, 2023, 2024, 2025, 2026, 2027 |
+| SW001 | SHEARWALL | DESI requires SCMC >= 0.1; SCMS >= 0.1. | 2024, 2025, 2026, 2027 |
+| FC001 | FEACHECK | SOFT requires MR1L >= 0; SRX1 >= 0; SRX3 >= 0; MR1L <= MR1U; SRX1 <= SR1; SRX3 <= SR3; SR1 <= SR3. | 2022, 2023, 2024, 2025, 2026, 2027 |
+| FC002 | FEACHECK | WEAK requires TAUC > 0; TAUS > 0; CR1X >= 0; CR1X <= CR1. | 2022, 2023, 2024, 2025, 2026, 2027 |
+| FC003 | FEACHECK | SHPR requires QD >= 1; IMP >= 1. | 2022, 2023, 2024, 2025, 2026, 2027 |
+| FC004 | FEACHECK | DRFT requires D2HX >= 0; NRED >= 0 <= 1. | 2022, 2023, 2024, 2025, 2026, 2027 |
+| FC005 | FEACHECK | PDEL requires THT1 >= 0; THT1 <= THT2; THT2 <= THTX. | 2022, 2023, 2024, 2025, 2026, 2027 |
+| FC006 | FEACHECK | SELE requires ZLVB < ZLVT. | 2024, 2025, 2026, 2027 |
+| FB001 | FEABENCH | LCPY requires . | 2023, 2024, 2025, 2026, 2027 |
+| MX010 | MAXIMA | COMB requires NO >= 1 <= 999. | 2022, 2023, 2024, 2025, 2026, 2027 |
+| WG010 | WING | DCDB requires KW >= 0. | 2018, 2020, 2022, 2023, 2024, 2025, 2026, 2027 |
+| WG011 | WING | DCDB requires INT >= 0. | 2018, 2020, 2022, 2023, 2024, 2025, 2026, 2027 |
+| WG012 | WING | DCDB requires FLOA >= 0. | 2018, 2020, 2022, 2023, 2024, 2025, 2026, 2027 |
+| DM001 | DBME | An explicitly negative destination load-case number is rejected. Zero is not rejected by this rule. | 2025, 2026, 2027 |
+| DP001 | DBPRIN | The explicit beam-stiffness ITEM combination is unsupported in this print module. | 2018, 2020, 2022, 2023, 2024, 2025, 2026, 2027 |
+| RL001 | RELY | Each VAR requires a nonempty name. | 2018, 2020, 2022, 2023, 2024, 2025, 2026, 2027 |
+| RL002 | RELY | A VAR selects its distribution using exactly one of TYPE and TID. | 2018, 2020, 2022, 2023, 2024, 2025, 2026, 2027 |
+| RL003 | RELY | EXDS sampling from DAT needs a nonempty SAIF filename. | 2018, 2020, 2022, 2023, 2024, 2025, 2026, 2027 |
+| RL004 | RELY | An explicitly supplied SLSF record selects exactly one of VARN and EXPR. | 2018, 2020, 2022, 2023, 2024, 2025, 2026, 2027 |
+| RL005 | RELY | SLSF cannot specify VARN and EXPR together. | 2026, 2027 |
+| FB002 | FEABENCH | An explicit numeric time duration must be positive. | 2024, 2025, 2026, 2027 |
+| FB003 | FEABENCH | An explicit numeric time step must be positive. | 2024, 2025, 2026, 2027 |
+| FB004 | FEABENCH | A specified load-train speed must be positive; TDIR controls its direction. | 2024, 2025, 2026, 2027 |
+| FB005 | FEABENCH | Explicit convergence tolerance, maximum steps and maximum study iterations must be positive. | 2024, 2025, 2026, 2027 |
+| FB006 | FEABENCH | Reject explicit reduction factors outside the unit interval. The ERR wording does not settle endpoints; do not reject exactly 0 or 1 from this descriptor. | 2024, 2025, 2026, 2027 |
+| FB007 | FEABENCH | When requesting newly computed eigenmodes, an explicit numeric count must be positive. | 2022, 2023, 2024, 2025, 2026, 2027 |
+| CS002 | CSA | An explicit compressive strain limit must be nonpositive. | 2025, 2026, 2027 |
+| CS003 | CSA | An explicit tensile strain limit must be nonnegative. | 2025, 2026, 2027 |
+| CS004 | CSA | Within category/criteria definition TASK PERF, PCRT must follow an active PCAT record. | 2025, 2026, 2027 |
+| G203 | AQB, ASE, STAR, TALPA | Reject explicit KMIN above 1 or KMAX below 1 in this shared strain-analysis record. | 2018, 2020, 2022, 2023, 2024, 2025, 2026, 2027 |
+| G204 | AQB, ASE, STAR, TALPA | An explicitly supplied ALPH must satisfy 0 < ALPH <= 0.99 in the mapped strain-analysis record. | 2018, 2020, 2022, 2023, 2024, 2025, 2026, 2027 |
 | PL001 | PLBCONVERTER | An explicitly named input file must use the .plb extension. | 2018, 2020 |
 | PL002 | PLBCONVERTER | An explicitly named Word output file must use the .docx extension. | 2018, 2020 |
 | PL003 | PLBCONVERTER | An explicitly named Word template must use the .docx extension. | 2018, 2020 |
 | PL004 | PLBCONVERTER | An explicit image filename rule must contain both %number% and %ext%. | 2020 |
-| AS004 | ASE | STEP ALF must be nonnegative when BET is omitted. | 2018, 2020, 2022, 2023, 2024, 2025, 2026 |
-| AS005 | ASE | LC FACD cannot be active together with DLX, DLY or DLZ. | 2018, 2020, 2022, 2023, 2024, 2025, 2026 |
-| CS005 | CSA | Takeda unloading coefficients TAY and TAZ must be between 0 and 1. | 2026 |
-| CS006 | CSA | Takeda reloading factors TBY and TBZ must be between -1 and 1. | 2026 |
-| SHC004 | SOFIMSHC | Do not combine CX/CY/CZ/CMX/CMY/CMZ bedding with CA/CL/CD or a material number. | 2026 |
-| FB008 | FEABENCH | TASK MLT requires physically and geometrically linear behavior. | 2024, 2025, 2026 |
-| FB009 | FEABENCH | An explicit STEP TYPE GENA RHOI must be strictly between 0 and 1. | 2024, 2025, 2026 |
-| FB010 | FEABENCH | Moving-load trains in one MLT task cannot mix numeric SVAL with STRT/END start positions. | 2025, 2026 |
+| AS004 | ASE | STEP ALF must be nonnegative when BET is omitted. | 2018, 2020, 2022, 2023, 2024, 2025, 2026, 2027 |
+| AS005 | ASE | LC FACD cannot be active together with DLX, DLY or DLZ. | 2018, 2020, 2022, 2023, 2024, 2025, 2026, 2027 |
+| CS005 | CSA | Takeda unloading coefficients TAY and TAZ must be between 0 and 1. | 2026, 2027 |
+| CS006 | CSA | Takeda reloading factors TBY and TBZ must be between -1 and 1. | 2026, 2027 |
+| SHC004 | SOFIMSHC | Do not combine CX/CY/CZ/CMX/CMY/CMZ bedding with CA/CL/CD or a material number. | 2026, 2027 |
+| FB008 | FEABENCH | TASK MLT requires physically and geometrically linear behavior. | 2024, 2025, 2026, 2027 |
+| FB009 | FEABENCH | An explicit STEP TYPE GENA RHOI must be strictly between 0 and 1. | 2024, 2025, 2026, 2027 |
+| FB010 | FEABENCH | Moving-load trains in one MLT task cannot mix numeric SVAL with STRT/END start positions. | 2025, 2026, 2027 |
+| SLB001 | SLAB | COPY requires a preceding LC in the current input block. | 2027 |
 
 ## Audit coverage
 
-The audit covers all 61 distinct local ERR resources across 2018, 2020 and 2022–2026, including shared DLL catalogues and historical-only files. A resource without a precise CADINP binding or a reliable text-only condition does not manufacture a module rule. General language checks remain available for those modules.
+The audit covers all 62 distinct local ERR resources across 2018, 2020 and 2022–2027, including shared DLL catalogues and historical-only files. A resource without a precise CADINP binding or a reliable text-only condition does not manufacture a module rule. General language checks remain available for those modules.
 
 The JSON audit retains source paths, message locations and binary SHA-256 digests matching sofistik-schema's committed provenance. Raw licensed catalogues and their message bodies are not shipped. See err-rule-audit.json for evidence and deferred categories.
 
@@ -260,7 +262,7 @@ The JSON audit retains source paths, message locations and binary SHA-256 digest
 | COLUMN | safe-candidates | System, cross section, convergence and reinforcement diagnostics depend on CDB. Only an explicit positive FIRE class is assessed. |
 | COMPOSITE | safe-candidates | Several ERR messages use outdated option names NON/NOFF while schema uses MNON/MNOF. Do not map those options by guessing. ULS full-complement enforcement would wrongly judge ELA2/BOT2; only clearly conflicting serviceability modes are included. |
 | COMREL | no-safe-text-rule | This ERR is a separate STRUREL/COMREL block-format catalogue (YINITI/YINITV etc.), not a CADINP command catalogue. The shipped provider has no COMREL command schemas. Its numeric/parser diagnostics must not be applied to PROG CADINP. |
-| CSA | safe-candidates | Takeda coefficient bounds are verified only for the 2026 EXPO SMAT / MTYP MTAK form. TASK family legality still depends on inherited task state and defaults. |
+| CSA | safe-candidates | Takeda coefficient bounds are verified for the 2026 and 2027 EXPO SMAT / MTYP MTAK form. TASK family legality still depends on inherited task state and defaults. |
 | CSM | safe-candidates | Tendon stages, actions/design-code compatibility, equivalent loads and target solvability require CDB or design semantics. Creep-time defaults and PARAM inheritance are excluded. |
 | DYNA | safe-candidates | Eigenvalue count, damping model activation, CDB accelerations, spectra direction completeness and eigensolver results are excluded. Frequency-domain STEP is not treated as transient. |
 | DYNR | safe-candidates | Stored vs external function conflicts and accelerations depend on CDB. Missing function values/time monotonicity need precise continuation/default semantics. |
@@ -312,6 +314,7 @@ The JSON audit retains source paths, message locations and binary SHA-256 digest
 | plbconverter_texts | safe-rules | Legacy DOCX/OPT/IMG schemas and both release-specific manuals establish explicit filename extensions and IMG placeholder constraints. Missing filenames and template paths have real defaults and are not errors. |
 | comb_test_texts | none-safe | Contains only a generic test failure and module labels; no usable input grammar or parameter constraints. |
 | sof_cs_analysis | none-safe | Matches the earlier shared CSA analysis resource: computed capacities, material/work-law availability and derived plastic-hinge response. The single-P-level message does not identify an exact triggering hinge type; the missing P-level message explicitly uses a runtime default. |
+| slab | safe-rules | COPY needs a preceding LC. Load case existence and reinforcement data depend on the database. CREP defaults preclude treating omitted PHI or EPCS as definite errors. |
 
 STAR NSTR bounds use the shared general rules instead of duplicate diagnostics.
 

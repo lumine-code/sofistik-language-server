@@ -279,7 +279,7 @@ test("physical continuations share one primary and preserve generator source ran
 });
 
 test("verified releases and native keyword languages share the general rule", () => {
-  for (const version of ["2018", "2020", "2022", "2023", "2024", "2025", "2026"]) {
+  for (const version of provider.getAvailableVersions()) {
     for (const [language, command] of [
       ["en", "LC"],
       ["de", "LF"],
@@ -294,7 +294,7 @@ test("verified releases and native keyword languages share the general rule", ()
 });
 
 test("native text records remain implicit strings in every supported release", () => {
-  for (const version of ["2018", "2020", "2022", "2023", "2024", "2025", "2026"]) {
+  for (const version of provider.getAvailableVersions()) {
     for (const [language, command] of [
       ["en", "HEAD"],
       ["en", "TXB"],

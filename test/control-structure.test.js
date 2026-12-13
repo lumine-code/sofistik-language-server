@@ -3,6 +3,7 @@
 const assert = require("node:assert/strict");
 const { test } = require("node:test");
 const { LintEngine } = require("../lib/lint-engine");
+const { releases } = require("../lib/err-rules.json");
 const { preprocess } = require("../lib/preprocessor");
 const { filterDiagnostics } = require("../lib/lint-codes");
 
@@ -94,7 +95,7 @@ test("open controls survive input END and only fail at a confirmed program bound
 });
 
 test("new control diagnostics support verified releases and DE input END spelling", () => {
-  for (const version of ["2018", "2020", "2022", "2023", "2024", "2025", "2026"]) {
+  for (const version of releases) {
     for (const language of ["en", "de"]) {
       const end = language === "de" ? "ENDE" : "END";
       const result = analyze(`+PROG TEMPLATE\nif\nendif\n${end}\n`, { version, language });

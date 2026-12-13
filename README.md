@@ -32,7 +32,7 @@ The server is distributed through Git pins and is not published to the npm regis
 sofistik-language-server --stdio
 ```
 
-One process indexes and watches the files directly in its CADINP project directory. The server uses the first folder in `initialize.workspaceFolders`, falling back to its working directory when the client supplies no folder. Each saved source uses the `sofistik.def` beside it. `SOF_VERSION = 2026` selects the release for files in that directory. Without a sibling declaration, the newest release installed under `C:\Program Files\SOFiSTiK` applies, then the newest schema included in sofistik-schema. File headers do not select a release, language or edition. Untitled documents use the installed or bundled fallback without reading a definition.
+One process indexes and watches the files directly in its CADINP project directory. The server uses the first folder in `initialize.workspaceFolders`, falling back to its working directory when the client supplies no folder. Each saved source uses the `sofistik.def` beside it. `SOF_VERSION = 2027` selects the release for files in that directory. Without a sibling declaration, the newest release installed under `C:\Program Files\SOFiSTiK` applies, then the newest schema included in sofistik-schema. File headers do not select a release, language or edition. Untitled documents use the installed or bundled fallback without reading a definition.
 
 `SOF_LANGUAGE = EN` or `DE` and `SOF_EDITION = professional` or `educational` in the same definition select the language and edition; the defaults are English and professional. These are integration declarations used by the Lumine packages, not a claim that SOFiSTiK itself interprets these fields. Every consumer uses the lightweight resolver from sofistik-context directly; no environment service or installation-path setting is required.
 
@@ -77,7 +77,7 @@ Findings point to the offending variable, literal value or record in the origina
 Static diagnostic codes use a short module prefix and three digits, such as G101, AQ001 and SL001. G identifies general checks. Add NOQA = G101,SL001 to the adjacent sofistik.def to suppress selected codes, or NOQA = ALL for all static findings. Source comments ! noqa: G101 and $ noqa: G101 apply at the original offending line; a pragma on a program header applies to its variable and module checks, and one on an invocation applies to that expansion. Preprocessing failures use the offending line, invocation or project selector. A module selector such as SL selects all its rules; AQ and AQB remain distinct. Quoted text is not a pragma.
 
 ```text
-SOF_VERSION = 2026
+SOF_VERSION = 2027
 NOQA = SL001
 ```
 
@@ -87,7 +87,7 @@ GRP NO #imported VAL FULL ! noqa: G101
 END
 ```
 
-The release-specific ERR catalogue contains 123 verified rule families with native EN/DE bindings. The runtime compiles only the selected release and module into command buckets; each rule's supported releases are explicit. See [the complete rule and prefix catalogue](docs/lint-rules.md) and [the source audit](docs/err-rule-audit.json).
+The release-specific ERR catalogue covers 124 rule families with native EN/DE bindings, including the SLAB load case check introduced in 2027. The runtime compiles only the selected release and module into command buckets; each rule's supported releases are explicit. See [the complete rule and prefix catalogue](docs/lint-rules.md) and [the source audit](docs/err-rule-audit.json).
 
 See [the internal architecture](docs/architecture.md) for component ownership, analysis snapshots and the shared structural corpus.
 

@@ -77,6 +77,7 @@ for (const rule of registry.rules) {
     assert.equal(metadata.length, rule.variants.length, `Fixture variants drifted for ${rule.id}`);
     for (let index = 0; index < rule.variants.length; index++) {
       const variant = rule.variants[index];
+      assert.deepEqual(metadata[index].versions, variant.versions);
       if (variant.invalid === undefined) continue;
       for (const version of variant.versions) {
         for (const language of Object.keys(variant.commands)) {
@@ -170,6 +171,7 @@ test("public ERR codes are unique letter prefixes and every public schema module
 
 test("audit covers every source catalogue and rule evidence matches committed release digests", () => {
   const metadata = provider.getMetadata();
+  assert.deepEqual(registry.releases, metadata.versions);
   const expected = new Set(
     Object.values(metadata.provenance.releases).flatMap((release) =>
       release.catalogues.map((catalogue) => catalogue.file),
@@ -231,7 +233,7 @@ test("new general control codes retain verified native evidence for every enable
 test("new implicit RHOI bounds retain unit uncertainty across disabled programs", async () => {
   const source =
     "+PROG AQUA\nNORM UNIT 1\nEND\n-PROG TEMPLATE\nEND\n+PROG FEABENCH\nSTEP TYPE GENA TVAL 1 DT 0.01 RHOI 1.2\nEND\n";
-  for (const version of ["2025", "2026"]) {
+  for (const version of registry.releases.filter((release) => release >= "2025")) {
     const engine = new LintEngine();
     for (let repeat = 0; repeat < 2; repeat++) {
       const result = await analyze(engine, source, version);

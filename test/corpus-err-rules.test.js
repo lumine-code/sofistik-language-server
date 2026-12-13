@@ -60,7 +60,7 @@ test("RESULTS bare JOIN is valid while a specified column still needs its counte
 
 test("CSM EQIT allows the documented positive acceleration factor above one", async () => {
   assert.equal(codeFor("csm-equilibrium-max-factor"), "CM002");
-  for (const version of ["2022", "2023", "2024", "2025", "2026"]) {
+  for (const version of registry.releases.filter((release) => release >= "2022")) {
     for (const language of ["en", "de"]) {
       for (const body of ["EQIT 20 FMAX 1.5", "EQIT 5 COPY 80000 FMAX 2.0", "EQIT 20 FMAX -0.7"]) {
         const result = await findings(body, "CSM", language, version);
