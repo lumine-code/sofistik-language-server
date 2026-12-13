@@ -247,6 +247,12 @@ test("semantic requests reuse watched definitions and poll when a watch is unava
       const workspaceRequested = Promise.withResolvers();
       const workspaceAccepted = Promise.withResolvers();
       const acknowledge = Promise.withResolvers();
+      const unregisterReply = Promise.withResolvers();
+      const requests = t.mock.method(server, "sendRequest").mock;
+      const replies = (method) =>
+        requests.calls
+          .filter(({ arguments: [type] }) => type.method === method)
+          .map(({ result }) => result);
       const isWorkspace = (options) =>
         options?.watchers?.some(({ globPattern }) => typeof globPattern === "object");
       if (watch === "accepted") {
@@ -273,12 +279,21 @@ test("semantic requests reuse watched definitions and poll when a watch is unava
         }
         return null;
       });
-      client.onRequest("client/unregisterCapability", () => null);
+      client.onRequest("client/unregisterCapability", () => unregisterReply.promise);
       client.listen();
       startServer(server, { resolver });
       t.after(async () => {
         acknowledge.resolve(null);
         await client.sendRequest("shutdown");
+        // Watch disposal starts unregistration without awaiting its reply.
+        // Let late registrations retire too before disposing the transport.
+        unregisterReply.resolve(null);
+        const registrations = replies("client/registerCapability");
+        if (watch === "rejected") await Promise.allSettled(registrations);
+        else await Promise.all(registrations);
+        const unregistrations = replies("client/unregisterCapability");
+        await Promise.all(unregistrations);
+        assert.equal(unregistrations.length, watch === "accepted" ? registrations.length : 0);
         client.dispose();
         server.dispose();
         toServer.destroy();
