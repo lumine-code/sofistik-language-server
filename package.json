@@ -43,8 +43,8 @@
     "verify": "npm run lint && npm run format:check && npm test && npm pack --dry-run"
   },
   "dependencies": {
-    "@lumine-code/sofistik-schema": "github:lumine-code/sofistik-schema#3e07a39951ead25fb0d41bad05214df1a1d96f52",
-    "@lumine-code/sofistik-context": "github:lumine-code/sofistik-context#c6a19dc9f2df598dfd5a236dc10133f11fade802",
+    "@lumine-code/sofistik-schema": "github:lumine-code/sofistik-schema#d08f08d8c56153e2542fdf6a491443432aec5d1a",
+    "@lumine-code/sofistik-context": "github:lumine-code/sofistik-context#daf6e2b0d7f2689333dc879dfe65c48cec6ad72f",
     "vscode-languageserver": "11.0.2"
   },
   "devDependencies": {
