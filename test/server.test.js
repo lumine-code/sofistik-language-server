@@ -28,6 +28,36 @@ async function fixture(t, definition = "SOF_VERSION = 2026\nSOF_LANGUAGE = EN\n"
   return { root, filePath, uri, client, initialized };
 }
 
+test("navigates from formatted labels to loop counters and updates after a quoted edit", async (t) => {
+  const { uri, client } = await fixture(t);
+  const label = "rset 'C#(#i+1)'";
+  const title = 'HEAD "😀 #i #(MAX(#i,#j),8.2)"';
+  const text = `+PROG SOFIMSHA\nLET#j 2\nLOOP#i 4\n${label}\n${title}\nENDLOOP\nEND\n`;
+  client.change(uri, [{ text }]);
+  const definition = (line, character) =>
+    client.request("textDocument/definition", params(uri, line, character));
+  const locations = (line, character) => [
+    { uri, range: { start: { line, character }, end: { line, character: character + 1 } } },
+  ];
+  const i = label.indexOf("#i") + 1;
+  assert.deepEqual(await definition(3, i), locations(2, 5));
+  assert.deepEqual(await definition(3, i - 1), locations(2, 5));
+  assert.deepEqual(await definition(4, title.indexOf("#j") + 1), locations(1, 4));
+  assert.deepEqual(await definition(4, title.indexOf("#i") + 1), []);
+  const hover = await client.request("textDocument/hover", params(uri, 3, i));
+  assert.match(hover.contents.value, /LOOP#i 4/);
+  const references = () =>
+    client.request("textDocument/references", {
+      ...params(uri, 2, 5),
+      context: { includeDeclaration: false },
+    });
+  const nested = locations(4, title.lastIndexOf("#i") + 1);
+  assert.deepEqual(await references(), [...locations(3, i), ...nested]);
+  client.change(uri, [{ range: locations(3, i)[0].range, text: "j" }], 3);
+  assert.deepEqual(await definition(3, i), locations(1, 4));
+  assert.deepEqual(await references(), nested);
+});
+
 test("real stdio server exercises advertised language features and incremental lifecycle", async (t) => {
   const { uri, client, initialized } = await fixture(t);
   const caps = initialized.capabilities;

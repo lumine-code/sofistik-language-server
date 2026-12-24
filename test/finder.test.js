@@ -70,6 +70,37 @@ test("does not read code from comments or single/doubled quoted strings", () => 
   assert.equal(index.diagnostics.length, 0);
 });
 
+test("quoted formats expose variable reads without splitting the record argument", () => {
+  const text =
+    "+PROG SOFIMSHA\nLET#r1 2\nLOOP#i 4\n" +
+    "RSET 'C#(#i+1)'\n" +
+    'HEAD "ą😀 #plain #( R1,9.1)#(MAX(#arr(#i),#2)*$(scale),8.2)"\n' +
+    "HEAD '#(#unfinished' outside (2)\nENDLOOP\nEND\n" +
+    "SYS echo '#(#shell)'\nAPPLY 'file#(#path)'\n#INCLUDE 'file#(#other)'\n";
+  const index = createIndex(text, target());
+  assert.deepEqual(
+    index.lines[3].tokens.map((token) => token.value),
+    ["RSET", "'C#(#i+1)'"],
+  );
+  assert.deepEqual(
+    index.occurrences.map((item) => item.name),
+    ["r1", "i", "i", "R1", "arr", "i", "2", "scale"],
+  );
+  for (const [needle, expected] of [
+    ["#i+1", "#i"],
+    ["#arr(", "#arr"],
+    ["R1,", "R1"],
+  ]) {
+    const context = index.contextAt(at(text, needle, 1));
+    assert.equal(context.role, "variable");
+    assert.equal(context.token.value, expected);
+  }
+  assert.equal(index.definitionsAt(at(text, "#i+1"))[0].line, 2);
+  assert.equal(index.definitionsAt(at(text, "R1,", 1))[0].line, 1);
+  assert.equal(index.contextAt(at(text, "scale", 1)).role, "macro");
+  assert.equal(index.contextAt(at(text, "#plain", 1)).inString, true);
+});
+
 test("TEXT is opaque prose with refs, PICT is code, legacy text ends at TXEN", () => {
   const text =
     "+PROG SOFIMSHA\n<TEXT,TITLE='test'>\nPROG AQUA; $ not comment !\nnatural it's #real\n' unmatched #later\n<\\TEXT>\n<PICT>\nNODE 1 X 0\n</PICT>\nTXAB prose\nNODE 7 #a\nTXEN\nNODE 2 X 1\n";

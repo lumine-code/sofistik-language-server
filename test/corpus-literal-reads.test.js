@@ -37,6 +37,16 @@ test("explicit formatted expressions still diagnose missing variables in caption
   );
 });
 
+test("only formatted variables are checked in quoted labels", () => {
+  const record = "RSET 'C#(#i+1)' TITL '#plain #(#missing,8.2)'";
+  const issues = analyze(`+PROG SOFIMSHA\nLOOP#i 4\n${record}\nENDLOOP\nEND\n`);
+  assert.deepEqual(
+    issues.map((issue) => issue.code),
+    ["variable-before-declaration"],
+  );
+  assert.equal(issues[0].range.start.character, record.indexOf("#missing"));
+});
+
 test("nested formatting checks each value while later bare caption hashes stay literal", () => {
   const issues = analyze("+PROG TEMPLATE\nTXB #(MAX(#first,#second),8.1) then #caption\nEND\n");
   assert.deepEqual(
